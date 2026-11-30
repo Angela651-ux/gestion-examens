@@ -13,59 +13,57 @@
     <h2>Nouvelle unité d'enseignement</h2>
 
     <form @submit.prevent="enregistrerUE">
-      <label>Code UE</label>
+      <label>Numero UE</label>
       <input v-model="codeUe" readonly>
 
-      <label>Libellé</label>
+      <label>Intitulé de l'UE</label>
       <input type="text" placeholder="Ex : Mathématiques" v-model="libeleUe" required>
       <p v-if="erreurLib" class="erreur">{{ erreurLib }}</p>
 
-      <label>Statut</label>
+      <label>Statut de l'UE</label>
       <select v-model="statueUe" required>
         <option value="">Choisir un statut</option>
-        <option value="Actif">Actif</option>
-        <option value="Inactif">Inactif</option>
+        <option value="Obligatoire">UE Obligatoire</option>
+        <option value="optionnel">UE Optionnel</option>
+        <option value="libre">UE libre</option>
       </select>
       <p v-if="erreurstatut" class="erreur">{{ erreurstatut}}</p>
 
 
-<label>Niveau</label>
-      <select v-model="NiveauUe" required>
-        <option value="" disabled>Choisir un niveau</option>
-        <option value="L1">Licence 1</option>
-        <option value="L2">Licence 2</option>
-        <option value="L3">Licence 3</option>
-        <option value="M1">Master 1</option>
-        <option value="M2">Master 2</option>
+      <label > Crédit</label>
+      <input type="number" v-model="credit" required>
+
+      <label>Semestre</label>
+      <select v-model="semestre">
+        <option value="" disabled>Choisir une semestre </option>
+        <option v-for="s in semestreUe" :value="s.idsemestre" :key="s.idsemestre">{{ s.codesemestre }}</option>
       </select>
-      <p v-if="erreurNiveau" class="erreur">{{ erreurNiveau}}</p>
+       <p v-if="erreursemestre" class="erreur">
+  {{ erreursemestre }}
+</p>
 
+     <label>Niveau</label>
 
-      <select v-model="semestreUe">
-  <option value="">Choisir un semestre</option>
+<input
+    type="text"
+    v-model="niveau"
+    readonly
+/>
 
-  <option
-    v-for="s in semestresDetailsDisponibles"
-    :key="s"
-    :value="s"
-  >
-    {{ s }}
-  </option>
-</select>
-
-      
-
+<label>parcours</label>
      <select v-model="idparcours">
   <option value="" disabled>
     Sélectionner un parcours
   </option>
-
+  <p v-if="erreurcredit" class="erreur">
+  {{ erreurcredit }}
+</p>
   <option
-    v-for="p in parcoursFiltres"
+    v-for="p in parcours"
     :key="p.idparcours"
     :value="p.idparcours"
   >
-    {{ p.libeleparcours }}
+    {{ p.intituleparcours }}
   </option>
 </select>
 
@@ -104,9 +102,10 @@
           <table>
             <thead>
               <tr>
-                <th>Code UE</th>
-                <th>Libellé</th>
-                <th>Semestre</th>
+                <th>Numero de l' UE</th>
+                <th>Intitulé</th>
+                <th>Credit</th>
+                <th>Statue Ue</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -115,9 +114,10 @@
   v-for="ue in rechercherUE()"
   :key="ue.idue"
 >
-  <td>{{ ue.codeue }}</td>
-  <td>{{ ue.libeleue }}</td>
-  <td>{{ ue.semestre }}</td>
+  <td>{{ ue.numue }}</td>
+  <td>{{ ue.intituleue }}</td>
+  <td>{{ ue.credit }}</td>
+  <td>{{ ue.typeue }}</td>
               <td><button @click="selectionnerUE(ue)">✏️</button></td>
               <td><button @click="SupprimerUE(ue)">🗑️</button></td>
               </tr>
@@ -133,48 +133,26 @@
           <h2>Détails de l'UE</h2>
 
           <div class="champsUE">
-            <label>Code UE
+            <label>Numero de l' UE
               <input  v-model="detailleUE.codeUe" type="text" placeholder="Ex : UE1">
             </label>
 
-            <label>Libellé
+            <label>Intitulé
               <input  v-model="detailleUE.libeleUe" type="text" placeholder="Nom de l'UE">
+            </label>
+
+            <label> Credit
+              <input type="text" v-model="detailleUE.credit">
             </label>
 
              <label >Statut
       <select v-model=" detailleUE.statueUe" required>
-        <option value="">Choisir un statut</option>
-        <option value="Actif">Actif</option>
-        <option value="Inactif">Inactif</option>
+        <option value="" disabled>Choisir un statut</option>
+        <option value="Obligatoire">UE Obligatoire</option>
+        <option value="optionnel">UE Optionnel</option>
+        <option value="libre">UE libre</option>
       </select>
       </label>
-<label >Semestre
-          <select v-model="detailleUE.semestreUe">
-  <option value="">Choisir un semestre</option>
-
-  <option
-    v-for="s in semestresDetailsDisponibles"
-    :key="s"
-    :value="s"
-  >
-    {{ s }}
-  </option>
-</select>
-</label>
-
-        <label>Niveau
-     <select v-model="detailleUE.NiveauUe">
-  <option value="">Choisir un niveau</option>
-
-  <option
-    v-for="p in niveauxDisponibles"
-    :key="p"
-    :value="p"
-  >
-    {{ p }}
-  </option>
-</select>
-</label>
 
       <label>Parcours
       <select v-model="detailleUE.idparcours">
@@ -183,10 +161,26 @@
     :key="p.idparcours"
     :value="p.idparcours"
   >
-    {{ p.libeleparcours }}
+    {{ p.intituleparcours }}
   </option>
 </select>
 </label>
+ <label>Semestre
+      <select v-model=" detailleUE.semestre">
+        <option value="" disabled>Choisir une semestre </option>
+        <option v-for="s in semestreUe" :value="s.idsemestre" :key="s.idsemestre">{{ s.codesemestre }}</option>
+      </select>
+      </label>
+
+      <label>Niveau
+
+<input
+    type="text"
+    v-model="detailleUE.niveau"
+    readonly
+/>
+</label>
+      
 
           <div class="boutons">
             <button @click="modifierUe" class="btn-primary">Modifier</button>
@@ -258,15 +252,16 @@ formulaireVisible.value = true
  const codeUe = ref('')
  const libeleUe = ref('')
   const statueUe = ref('')
-  const semestreUe = ref('')
- const NiveauUe = ref('')
+ const credit = ref('')
+ const niveau = ref('')
  const idparcours = ref('')
+ const semestre= ref('')
  
  const erreurLib = ref('')
  const erreurstatut= ref('')
- const erreursemestre= ref('')
- const erreurNiveau= ref('')
+ const erreurcredit = ref('')
  const erreurParcours= ref('')
+ const erreursemestre= ref('')
  
  const parcours = ref([])
 
@@ -274,6 +269,8 @@ formulaireVisible.value = true
  const rechercheUE = ref('')
  const UEselectionner = ref(null)
  const listeEC = ref([])
+ const semestreUe= ref([])
+
 
 const listeECFiltre = ref([])
 
@@ -282,44 +279,23 @@ const listeECFiltre = ref([])
   codeUe :'',
   libeleUe: '',
   statueUe: '',
-  semestreUe: '',
-  NiveauUe: '',
+  credit: '',
+  semestre:'',
+  niveau: '',
   idparcours: '',
  })
 
+ watch(semestre, (nouveauSemestre) => {
 
+  const s = semestreUe.value.find(
+    element => Number(element.idsemestre) === Number(nouveauSemestre)
+  );
 
+  console.log("Semestre sélectionné :", s);
 
- const semestresParNiveau = {
-  L1: ['S1', 'S2'],
-  L2: ['S3', 'S4'],
-  L3: ['S5', 'S6'],
-  M1: ['S7', 'S8'],
-  M2: ['S9', 'S10'],
+  niveau.value = s?.niveau?.codeniveau || '';
 
-}
-
-const semestresDisponibles = computed(() => {
-  return semestresParNiveau[NiveauUe.value] || []
-})
-
-watch(NiveauUe, () => {
-  semestreUe.value = ''
-})
-
-const parcoursFiltres = computed(() => {
-  return parcours.value.filter(
-    p => p.niveau === NiveauUe.value
-  )
-})
-
-watch(NiveauUe, () => {
-  idparcours.value = ''
-})
-
-
-
-  
+});
 
 onMounted(async ()=>{
   try{
@@ -330,6 +306,12 @@ const reponseParcours = await axios.get(
 
 parcours.value = reponseParcours.data
 console.log('Parcours chargés :', parcours.value)
+
+const reponseSemestre = await axios.get(
+'http://localhost:3000/svrpedag/semestre'
+)
+
+semestreUe.value = reponseSemestre.data
 
 await ChargeUe();
 await ChargerEC()
@@ -346,7 +328,7 @@ const chargerProchainCode = async () => {
       'http://localhost:3000/svrpedag-ue/prochain-code'
     )
 
-    codeUe.value = reponse.data.codeue
+    codeUe.value = reponse.data.numue
   } catch (erreur) {
     console.error('Erreur lors du chargement du code UE :', erreur)
   }
@@ -358,9 +340,9 @@ onMounted(() => {
 const enregistrerUE = async () => {
   erreurLib.value= ''
   erreurstatut.value= ''
-  erreursemestre.value= ''
-  erreurNiveau.value= ''
+  erreurcredit.value=''
   erreurParcours.value = ''
+  erreursemestre.value= ''
 
   if(!libeleUe.value.trim()){
     erreurLib.value = 'Veillez renseignée se champs'
@@ -370,14 +352,11 @@ const enregistrerUE = async () => {
     erreurstatut.value = 'Veillez séléctionner un statut'
     return
   }
-   if(!semestreUe.value){
-    erreursemestre.value = 'Veillez selectionnée un semestre'
+  if (credit.value === null || credit.value === undefined || credit.value === '') {
+    erreurcredit.value = "Le crédit est obligatoire";
     return
-  }
-   if(!NiveauUe.value){
-    erreurNiveau.value = 'veillez selectionné un niveau'
-    return
-  }
+}
+ 
    if(!idparcours.value){
     erreurParcours.value = 'Veillez séléctionné un parcours'
     return
@@ -386,10 +365,11 @@ const enregistrerUE = async () => {
   try{
     const reponse = await axios.post(
       'http://localhost:3000/svrpedag-ue/enregistrerUE',{
-  codeue: codeUe.value,
-  libeleue: libeleUe.value,
-  statueue: statueUe.value,
-  semestre: semestreUe.value,
+  numue: codeUe.value,
+  intituleue: libeleUe.value,
+  typeue: statueUe.value,
+  credit: credit.value,
+  idsemestre: semestre.value,
   idparcours: idparcours.value
 
       }
@@ -400,8 +380,8 @@ const enregistrerUE = async () => {
 
     libeleUe.value =''
     statueUe.value= ''
-    semestreUe.value=''
-    NiveauUe.value=''
+    credit.value= ''
+    semestre.value= ''
     idparcours.value= ''
 
 await chargerProchainCode()
@@ -413,24 +393,38 @@ await ChargeUe()
   }
 }
 
-  function selectionnerUE(ue) {
+ function selectionnerUE(ue) {
 
   console.log('UE reçue :', JSON.stringify(ue, null, 2))
+  console.log('Parcours de l’UE :', ue.parcours)
+console.log('Liste des parcours :', parcours.value)
+console.log('ID parcours sélectionné :', detailleUE.value.idparcours)
 
   UEselectionner.value = ue
 
-  // Charger les EC correspondant à cette UE
   filtrerECdeUE(ue.idue)
+
+  // Récupérer le semestre associé à l'UE
+  const semestreAssocie = ue.avoirlieu?.[0]?.semestre
+
+  // Récupérer le parcours
+  const parcoursAssocie = ue.parcours
 
   detailleUE.value = {
     idue: ue.idue,
-    codeUe: ue.codeue ?? '',
-    libeleUe: ue.libeleue ?? '',
-    statueUe: ue.statueue ?? '',
-    semestreUe: ue.semestre ?? '',
-    NiveauUe: ue.parcours?.niveau ?? '',
-    idparcours: ue.parcours?.idparcours ?? ''
+    codeUe: ue.numue ?? '',
+    libeleUe: ue.intituleue ?? '',
+    statueUe: ue.typeue ?? '',
+    credit: ue.credit ?? '',
+
+    semestre: semestreAssocie?.idsemestre ?? '',
+
+    niveau: semestreAssocie?.niveau?.codeniveau ?? '',
+
+    idparcours: parcoursAssocie?.idparcours ?? ''
   }
+
+  console.log('Détails UE :', detailleUE.value)
 }
   async function ChargeUe() {
     try{
@@ -459,24 +453,17 @@ selectionnerUE(dernieUE)
     
     
   }
-  const semestresDetailsDisponibles = computed(() => {
-  return ['S1' , 'S2', 'S3' , 'S4','S5' , 'S6','S7' , 'S8','S9' , 'S10']
-
-})
-
-const niveauxDisponibles = computed(() => {
-  return ['L1', 'L2', 'L3', 'M1', 'M2']
-})
-
+  
 const modifierUe = async () => {
   try {
     const id = UEselectionner.value.idue
 
     const donnee = {
-      codeue: detailleUE.value.codeUe,
-      libeleue: detailleUE.value.libeleUe,
-      statueue: detailleUE.value.statueUe,
-      semestre: detailleUE.value.semestreUe,
+      numue: detailleUE.value.codeUe,
+      intituleue: detailleUE.value.libeleUe,
+      typeue: detailleUE.value.statueUe,
+      credit: detailleUE.value.credit,
+      idsemestre: detailleUE.value.semestre,
       idparcours: detailleUE.value.idparcours
     }
 
@@ -530,8 +517,8 @@ function rechercherUE() {
   return listeUE.value.filter(ue => {
 
     if (
-      ue.codeue?.toLowerCase().includes(rechercheUE.value.toLowerCase()) ||
-      ue.libeleue?.toLowerCase().includes(rechercheUE.value.toLowerCase())
+      ue.numue?.toLowerCase().includes(rechercheUE.value.toLowerCase()) ||
+      ue.intituleue?.toLowerCase().includes(rechercheUE.value.toLowerCase())
     ) {
       return true;
     }

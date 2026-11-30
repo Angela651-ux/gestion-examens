@@ -1,30 +1,26 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, OneToMany } from "typeorm";
-import { mention } from "../mention/mention.entity";
-import { ue } from "../ue/ue.entity";
+import { formation } from "../formation/formation.entity";
 import type { Relation } from "typeorm";
+import { ue } from "../ue/ue.entity";
+
 
 @Entity('parcours')
 export class parcours{
 @PrimaryGeneratedColumn({name: 'idparcours'})
 idparcours: number;
 
-@Column({name : 'codeparcours' , unique :true})
-codeparcours: string;
+@Column({name : 'codeparcours' , unique : true})
+codeparcours : string;
 
-@Column({name : 'libeleparcours'})
-libeleparcours: string;
+@Column ({name : 'intituleparcours'})
+intituleparcours : string;
 
-@Column({name : 'niveau'})
-niveau: string;
+@ManyToOne(() => formation, (formation) => formation.parcours)
 
-@ManyToOne(() => mention, (mention) => mention.parcours)
-@JoinColumn({
-    name: 'idmention',
-    referencedColumnName: 'idmention'
-})
-mention: Relation<mention>;
+@JoinColumn({name: 'idformation' , referencedColumnName: 'idformation'})
+formation: formation; 
 
+@OneToMany(() => ue, (ue)=>ue.parcours)
+ue:Relation<ue>[]
 
-@OneToMany(() => ue, (ue) => ue.parcours)
-ue :Relation<ue>[];
 }

@@ -9,7 +9,12 @@ import { UeModule } from './ue/ue.module';
 import { ParcoursModule } from './parcours/parcours.module';
 import { EcModule } from './ec/ec.module';
 import { EtablissementModule } from './etablissement/etablissement.module';
-import { MentionModule } from './mention/mention.module';
+import { CycleModule } from './cycle/cycle.module';
+import { FormationModule } from './formation/formation.module';
+import { NiveauModule } from './niveau/niveau.module';
+import { SemestreModule } from './semestre/semestre.module';
+import { SederoulerModule } from './sederouler/sederouler.module';
+import { AvoirlieuModule } from './avoirlieu/avoirlieu.module';
 
 @Module({
   imports: [
@@ -28,7 +33,12 @@ import { MentionModule } from './mention/mention.module';
     ParcoursModule,
     EcModule,
     EtablissementModule,
-    MentionModule,
+    CycleModule,
+    FormationModule,
+    NiveauModule,
+    SemestreModule,
+    SederoulerModule,
+    AvoirlieuModule,
   ],
 
   controllers: [ServicePedagogiqueController],

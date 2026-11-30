@@ -19,4 +19,13 @@ async listeEtablissement() {
     )
   );
 }
+
+@Get('semestre')
+async listeSemestre() {
+  return await firstValueFrom(this.pedagogiqueClient.send(
+    {cmd: 'liste_semestre'},
+    {}
+  )
+);
+}
 }

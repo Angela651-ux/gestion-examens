@@ -14,12 +14,10 @@ export class ec{
     @Column({name : 'idenseignant' , unique: true})
     idenseignant: number;
 
-    @Column({name : 'nomec'})
-    nomec: string;
+    @Column({name : 'intituleec'})
+    intituleec: string;
 
-    @Column({name: 'credit'})
-    credit : number;
-
+   
     @ManyToOne(() => ue ,(ue) => ue.ec)
 
     @JoinColumn({name : 'idue' , referencedColumnName: 'idue'})

@@ -1,5 +1,4 @@
 import {Entity , PrimaryGeneratedColumn, Column , OneToOne} from 'typeorm'
-import { mention } from '../mention/mention.entity';
 
 @Entity('etablissement')
 export class etablissement{
@@ -18,6 +17,5 @@ export class etablissement{
     @Column({name :'emailetablissement', unique: true})
     emailetablissement: string;
 
-    @OneToOne(() => mention ,(mention)=> mention.etablissement)
-    mention: mention[]
+   
 }

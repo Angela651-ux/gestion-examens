@@ -4,23 +4,10 @@ import { Type } from 'class-transformer';
 import { PrimaryGeneratedColumn } from 'typeorm';
 
 export enum statuUE{
-    ACTIF = 'Actif',
-    INACTIF = 'Inactif',
+    OBLIGATOIRE = 'Obligatoire',
+    OPTIONNEL = 'optionnel',
+    LIBRE = 'libre'
 }
-
-export enum semestreUE{
-    S1 = 'S1',
-    S2 = 'S2',
-    S3 = 'S3',
-    S4 = 'S4',
-    S5 = 'S5',
-    S6 = 'S6',
-    S7 = 'S7',
-    S8 = 'S8',
-    S9 = 'S9',
-    S10 = 'S10',
-}
-
 
 export class ueDTO{
     @PrimaryGeneratedColumn()
@@ -28,22 +15,28 @@ export class ueDTO{
 
     @IsNotEmpty()
     @IsString()
-    codeue: string;
+    numue: string;
 
     @IsNotEmpty()
     @IsString()
-    libeleue: string;
+    intituleue: string;
+
+    @IsNotEmpty()
+    @IsInt()
+    credit: number;
 
     @IsEnum(statuUE)
-    statueue: statuUE;
-
-    @IsEnum(semestreUE)
-    semestre: semestreUE;
+    typeue: statuUE;
 
 
     @Type(()=> Number)
     @IsInt()
     @Min(1)
     idparcours: number;
+
+    @Type(() => Number)
+@IsInt()
+@Min(1)
+idsemestre: number;
     
 }
